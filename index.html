@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNITEN & UPM GPA & CGPA Planner</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas for crisp PNG scorecard export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#090A0F',
+            surface: '#12151E',
+            surfaceElevated: '#1A1F2E',
+            surfaceHover: '#22283A',
+            accent: 'var(--accent)',
+            accentBright: 'var(--accent-bright)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* High-Contrast University Theme Tokens */
+    :root, [data-uni="uniten"] {
+      --accent: #0284C7;
+      --accent-bright: #0EA5E9;
+      --accent-text: #38BDF8;
+      --accent-shadow: #042F49;
+      --accent-soft: rgba(14, 165, 233, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.45);
+      --accent-glow: rgba(14, 165, 233, 0.28);
+      --bar-grad: linear-gradient(90deg, #0284C7 0%, #0EA5E9 55%, #38BDF8 100%);
+    }
+
+    [data-uni="upm"] {
+      --accent: #BE123C;
+      --accent-bright: #E11D48;
+      --accent-text: #FB7185;
+      --accent-shadow: #4C0519;
+      --accent-soft: rgba(225, 29, 72, 0.18);
+      --accent-border: rgba(251, 113, 133, 0.48);
+      --accent-glow: rgba(225, 29, 72, 0.28);
+      --bar-grad: linear-gradient(90deg, #9F1239 0%, #BE123C 55%, #E11D48 100%);
+    }
+
+    body {
+      background-color: #090A0F;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* High-Contrast Elevated Card Surface */
+    .glass-card {
+      background-color: #12151E;
+      border: 1px solid #262D40;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Distinct Raised Slate Tactile Keycap Button */
+    .tactile-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #232A3D 0%, #1A1F2E 100%);
+      border: 1px solid #334155;
+      border-top-color: #475569;
+      color: #F8FAFC;
+      font-weight: 600;
+      border-radius: 10px;
+      box-shadow: 0 2px 0 #07090E, 0 4px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.06s cubic-bezier(0.2, 0, 0, 1), background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .tactile-btn:hover {
+      background: linear-gradient(180deg, #2B344B 0%, #20273A 100%);
+      border-color: #64748B;
+      color: #FFFFFF;
+    }
+
+    .tactile-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #07090E, inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .tactile-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+      transform: none;
+    }
+
+    /* Solid High-Contrast Primary University Accent Button */
+    .tactile-primary {
+      background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 100%);
+      border: 1px solid var(--accent-bright);
+      border-top-color: rgba(255, 255, 255, 0.5);
+      color: #FFFFFF !important;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 2px 0 var(--accent-shadow), 0 4px 14px var(--accent-glow);
+    }
+    .tactile-primary:hover {
+      filter: brightness(1.08);
+      border-color: #FFFFFF;
+    }
+    .tactile-primary:active {
+      box-shadow: 0 0 0 var(--accent-shadow), inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    /* High-Contrast Grade Keycap Pills */
+    .grade-pill {
+      min-width: 36px;
+      height: 32px;
+      padding: 0 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      background: #161B28;
+      border: 1px solid #2D3748;
+      color: #E2E8F0;
+      box-shadow: 0 2px 0 #07090E;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grade-pill:hover {
+      background: #232B3E;
+      color: #FFFFFF;
+      border-color: #64748B;
+    }
+    .grade-pill:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0 0 #07090E;
+    }
+    .grade-pill.selected {
+      transform: translateY(1px);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28), 0 2px 10px var(--accent-glow);
+    }
+    .grade-pill.selected.tier-primary {
+      background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 100%);
+      border-color: #FFFFFF;
+    }
+    .grade-pill.selected.tier-emerald {
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      border-color: #A7F3D0;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    }
+    .grade-pill.selected.tier-neutral {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      border-color: #CBD5E1;
+      box-shadow: 0 0 0 2px rgba(203, 213, 225, 0.25);
+    }
+    .grade-pill.selected.tier-rose {
+      background: linear-gradient(180deg, #E11D48 0%, #BE123C 100%);
+      border-color: #FECDD3;
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.3);
+    }
+
+    /* Accessible High-Contrast Inputs */
+    .minimal-input {
+      background-color: #0D1017;
+      border: 1px solid #334155;
+      color: #F8FAFC;
+      border-radius: 9px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .minimal-input::placeholder {
+      color: #94A3B8;
+    }
+    .minimal-input:hover {
+      border-color: #475569;
+    }
+    .minimal-input:focus {
+      outline: none;
+      background-color: #090B10;
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* High-Contrast Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #1E2436;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--accent-bright);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      margin-top: -6px;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    .theme-bar {
+      background: var(--bar-grad);
+    }
+    .theme-text {
+      color: var(--accent-text);
+    }
+    .theme-badge {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #FFFFFF;
+    }
+
+    /* Clean Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-[#F8FAFC] pb-24">
+
+  <!-- Toast Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- UNIVERSITY WELCOME PICKER MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="setup-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-canvas/95 backdrop-blur-xl p-4 overflow-y-auto">
+    <div class="max-w-2xl w-full glass-card p-6 sm:p-8 shadow-2xl space-y-6 my-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-block text-xs font-mono font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">Malaysian Undergraduate GPA & CGPA Planner</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Welcome! Choose Your University</h1>
+          <p class="text-sm text-[#CBD5E1] mt-1.5 leading-relaxed">Select your university below to load its official grading scheme and theme. Your grades are saved privately in your browser.</p>
+        </div>
+        <button id="setup-close-btn" onclick="closeSetupOverlay()" class="hidden tactile-btn w-9 h-9 text-sm text-white shrink-0" title="Close">
+          ✕
+        </button>
+      </div>
+
+      <!-- Starting Workspace Mode -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-canvas border border-[#262D40] rounded-xl px-4 py-3.5">
+        <div>
+          <div class="text-sm font-bold text-white">How would you like to start?</div>
+          <div class="text-xs text-[#CBD5E1] mt-0.5">Applies when creating a fresh workspace for the first time</div>
+        </div>
+        <div class="inline-flex rounded-xl bg-surface p-1 border border-[#334155]">
+          <button type="button" id="mode-sample-btn" onclick="setSetupStartMode('sample')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-[#232A3D] text-white shadow">
+            Sample Courses
+          </button>
+          <button type="button" id="mode-blank-btn" onclick="setSetupStartMode('blank')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors text-[#CBD5E1] hover:text-white">
+            Start Blank
+          </button>
+        </div>
+      </div>
+
+      <!-- University Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- UNITEN -->
+        <div class="bg-canvas border border-[#2D3748] hover:border-[#0EA5E9] rounded-2xl p-5 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
+          <div class="h-1.5 w-full bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] absolute top-0 left-0"></div>
+          <div>
+            <div class="flex items-center justify-between mt-1">
+              <span class="px-2.5 py-1 rounded-md bg-[#0EA5E9]/20 border border-[#38BDF8]/50 font-mono text-xs font-bold text-white">UNITEN</span>
+              <span id="setup-status-uniten" class="font-mono text-xs font-semibold text-[#94A3B8]">NEW</span>
+            </div>
+            <h2 class="text-lg font-bold text-white mt-3">Universiti Tenaga Nasional</h2>
+            <ul class="text-xs text-[#CBD5E1] mt-2.5 space-y-1.5">
+              <li>• Electric Blue dark theme</li>
+              <li>• 12-tier scale (<strong class="text-white">A+ / A = 4.00</strong>, 2 decimals)</li>
+              <li>• Dean's List threshold: <strong class="text-[#38BDF8]">3.50</strong></li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectUniversity('uniten')"
+            class="mt-5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-b from-[#0EA5E9] to-[#0284C7] hover:brightness-110 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all">
+            <span>Start Planning with UNITEN</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- UPM -->
+        <div class="bg-canvas border border-[#2D3748] hover:border-[#E11D48] rounded-2xl p-5 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
+          <div class="h-1.5 w-full bg-gradient-to-r from-[#9F1239] via-[#BE123C] to-[#E11D48] absolute top-0 left-0"></div>
+          <div>
+            <div class="flex items-center justify-between mt-1">
+              <span class="px-2.5 py-1 rounded-md bg-[#E11D48]/20 border border-[#FB7185]/50 font-mono text-xs font-bold text-white">UPM</span>
+              <span id="setup-status-upm" class="font-mono text-xs font-semibold text-[#94A3B8]">NEW</span>
+            </div>
+            <h2 class="text-lg font-bold text-white mt-3">Universiti Putra Malaysia</h2>
+            <ul class="text-xs text-[#CBD5E1] mt-2.5 space-y-1.5">
+              <li>• Rich Burgundy dark theme</li>
+              <li>• 11-tier scale (<strong class="text-white">A = 4.000</strong>, 3 decimals)</li>
+              <li>• First Class / Dean's List: <strong class="text-[#FB7185]">3.750</strong></li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectUniversity('upm')"
+            class="mt-5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-b from-[#E11D48] to-[#BE123C] hover:brightness-110 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all">
+            <span>Start Planning with UPM</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HIGH-CONTRAST TOP NAVIGATION BAR                                      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#090A0F]/95 backdrop-blur-md border-b border-[#262D40]">
+    <div class="h-[3px] w-full theme-bar"></div>
+
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <!-- Left: Mobile Sidebar Toggle + University Switcher + Student Name -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleSidebar()" class="lg:hidden tactile-btn px-2.5 h-9 text-xs text-white shrink-0" title="Show Semesters List">
+          ☰ Semesters
+        </button>
+
+        <!-- Persistent University Switcher Pill -->
+        <button onclick="openSetupOverlay(true)" class="tactile-btn px-3 h-9 gap-2 shrink-0" title="Switch University (UNITEN / UPM)">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent-bright)]"></span>
+          <span id="header-uni-short" class="font-mono text-xs font-bold tracking-wide text-white">UNITEN</span>
+          <span class="text-xs text-[#CBD5E1]">▾</span>
+        </button>
+
+        <!-- Optional Student Name Input -->
+        <div class="hidden sm:flex items-center gap-2 min-w-0">
+          <label for="student-name-input" class="text-xs font-medium text-[#94A3B8] shrink-0">Name:</label>
+          <input id="student-name-input" type="text" maxlength="48"
+            placeholder="Optional (for PNG scorecard)"
+            oninput="updateStudentName(this.value)"
+            class="minimal-input px-3 py-1.5 text-xs font-medium text-white w-48 md:w-60" />
+        </div>
+      </div>
+
+      <!-- Right: Clear, High-Contrast Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Undo / Redo -->
+        <button id="undo-btn" onclick="undoAction()" disabled class="tactile-btn px-2.5 h-9 text-xs gap-1" title="Undo last change (Ctrl+Z)">
+          <span>↶</span>
+          <span class="hidden md:inline">Undo</span>
+        </button>
+        <button id="redo-btn" onclick="redoAction()" disabled class="tactile-btn px-2.5 h-9 text-xs gap-1" title="Redo change (Ctrl+Y)">
+          <span>↷</span>
+          <span class="hidden md:inline">Redo</span>
+        </button>
+
+        <!-- Plain-Language Sound Toggle -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="tactile-btn px-2.5 h-9 text-xs gap-1.5" title="Toggle Keycap Click Sound">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">Sound: On</span>
+        </button>
+
+        <!-- Grading Scale Button -->
+        <button onclick="openScaleModal()" class="tactile-btn px-3 h-9 text-xs hidden sm:inline-flex" title="View or Customize Grading Scale">
+          Grading Scale
+        </button>
+
+        <!-- Primary Download Scorecard PNG Button -->
+        <button id="download-png-btn" onclick="downloadScorecardPNG()" class="tactile-btn tactile-primary px-3.5 h-9 text-xs gap-1.5">
+          <span>↓</span>
+          <span>Download Scorecard PNG</span>
+        </button>
+
+        <!-- Manage Data Dropdown -->
+        <div class="relative">
+          <button onclick="toggleMoreMenu(event)" class="tactile-btn px-3 h-9 text-xs gap-1" title="Backup, Restore, or Reset Data">
+            <span class="hidden md:inline">Manage Data</span>
+            <span class="md:hidden">•••</span>
+            <span class="text-[#CBD5E1]">▾</span>
+          </button>
+          <div id="more-menu-dropdown" class="hidden absolute right-0 mt-2 w-56 glass-card p-2 shadow-2xl z-40 space-y-1">
+            <button onclick="openScaleModal(); closeMoreMenu();" class="sm:hidden w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-surfaceHover">
+              View Grading Scale
+            </button>
+            <button onclick="exportJSON(); closeMoreMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-surfaceHover">
+              Export JSON Backup ↓
+            </button>
+            <label class="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-surfaceHover cursor-pointer">
+              Import JSON Backup ↑
+              <input type="file" accept=".json" class="hidden" onchange="importJSON(event); closeMoreMenu();" />
+            </label>
+            <div class="border-t border-[#262D40] my-1"></div>
+            <button onclick="confirmAction('reset'); closeMoreMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#CBD5E1] hover:text-white hover:bg-surfaceHover">
+              Load Sample Courses
+            </button>
+            <button onclick="confirmAction('clear'); closeMoreMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-950/50">
+              Clear All Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN LAYOUT: COLLAPSIBLE SIDEBAR + WORKSPACE                          -->
+  <!-- ===================================================================== -->
+  <div class="max-w-[1400px] mx-auto flex items-start relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/80 z-30 hidden lg:hidden"></div>
+
+    <!-- Collapsible Left Semester Sidebar -->
+    <aside id="semester-sidebar" class="fixed lg:sticky top-[59px] left-0 z-40 h-[calc(100vh-59px)] w-68 bg-surface border-r border-[#262D40] flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-all duration-200">
+      <div class="px-4 py-3 border-b border-[#262D40] flex items-center justify-between gap-2">
+        <span id="sidebar-header-text" class="text-xs font-bold uppercase tracking-wider text-white truncate">Your Semesters</span>
+        <button onclick="toggleSidebar()" class="tactile-btn px-2.5 h-7 text-xs gap-1 shrink-0" title="Collapse or Expand Sidebar">
+          <span id="sidebar-collapse-icon">◀</span>
+          <span id="sidebar-collapse-label">Collapse</span>
+        </button>
+      </div>
+
+      <!-- Hidden Semesters Notice in Sidebar -->
+      <div id="sidebar-hidden-banner" class="hidden bg-amber-950/50 border-b border-amber-500/40 px-4 py-2.5 flex items-center justify-between gap-2">
+        <span id="sidebar-hidden-count" class="text-xs font-semibold text-amber-200 truncate">1 hidden</span>
+        <button onclick="unhideAllSemesters()" class="text-xs font-bold text-amber-300 underline hover:text-white shrink-0 cursor-pointer">
+          Unhide All
+        </button>
+      </div>
+
+      <!-- Semester Navigation List -->
+      <div id="sidebar-semester-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Add Semester Button in Sidebar -->
+      <div class="p-3 border-t border-[#262D40]">
+        <button onclick="addSemester()" class="tactile-btn tactile-primary w-full py-2.5 text-xs gap-1.5">
+          <span>+</span>
+          <span id="sidebar-add-label">Add Semester</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 pt-6 space-y-6">
+
+      <!-- Mobile Student Name Input -->
+      <div class="sm:hidden">
+        <label for="student-name-input-mobile" class="block text-xs font-semibold text-[#CBD5E1] mb-1">Student Name (Optional for PNG Export)</label>
+        <input id="student-name-input-mobile" type="text" maxlength="48"
+          placeholder="Enter your name..."
+          oninput="updateStudentName(this.value)"
+          class="minimal-input w-full px-3.5 py-2 text-xs font-medium text-white" />
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- DISMISSIBLE 3-STEP QUICK GUIDE STRIP                              -->
+      <!-- ================================================================= -->
+      <div id="quick-guide-banner" class="glass-card p-4 sm:px-5 sm:py-3.5 border-l-4 border-l-[var(--accent-bright)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#CBD5E1]">
+          <span class="inline-flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[var(--accent)] text-white font-mono text-xs font-bold inline-flex items-center justify-center shrink-0">1</span>
+            <span>Pick your <strong class="text-white">semester status</strong></span>
+          </span>
+          <span class="text-[#94A3B8] hidden sm:inline">→</span>
+          <span class="inline-flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[var(--accent)] text-white font-mono text-xs font-bold inline-flex items-center justify-center shrink-0">2</span>
+            <span>Click a <strong class="text-white">grade keycap</strong> (or use <strong class="text-white">Exam Calculator</strong> for carry marks)</span>
+          </span>
+          <span class="text-[#94A3B8] hidden sm:inline">→</span>
+          <span class="inline-flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[var(--accent)] text-white font-mono text-xs font-bold inline-flex items-center justify-center shrink-0">3</span>
+            <span>Set your <strong class="text-white">Target CGPA</strong> to see what you need</span>
+          </span>
+        </div>
+        <button type="button" onclick="dismissQuickGuide()" class="tactile-btn px-3.5 py-1.5 text-xs shrink-0 self-start md:self-auto">
+          Got it ✓
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- 3-CARD HIGH-CONTRAST DASHBOARD SUMMARY                            -->
+      <!-- ================================================================= -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Card 1: Projected CGPA (4 cols) -->
+        <div class="lg:col-span-4 glass-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-white">Projected CGPA</h2>
+                <p class="text-xs text-[#CBD5E1] mt-0.5">Includes Completed + In-Progress + Planned visible semesters</p>
+              </div>
+              <span id="dash-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border theme-badge shrink-0">
+                DEAN'S LIST
+              </span>
+            </div>
+
+            <div class="flex items-baseline gap-2 mt-4">
+              <span id="dash-cgpa" class="text-4xl sm:text-5xl font-mono font-extrabold tracking-tight text-white tabular-nums">0.00</span>
+              <span id="dash-cgpa-max" class="text-base font-mono font-semibold text-[#94A3B8]">/ 4.00</span>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <div class="flex justify-between text-xs font-medium mb-2">
+              <span id="bar-target-label" class="font-bold theme-text">Target: 3.50</span>
+              <span class="text-[#CBD5E1]"><strong id="dash-total-credits" class="text-white font-mono">0</strong> Total Credits</span>
+            </div>
+            <div class="relative w-full h-2.5 bg-canvas rounded-full overflow-hidden border border-[#334155]">
+              <div id="cgpa-progress-fill" class="h-full theme-bar transition-all duration-300" style="width: 0%"></div>
+              <div id="cgpa-target-marker" class="absolute top-0 bottom-0 w-0.5 bg-white shadow" style="left: 87.5%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Standing Breakdown (3 cols) -->
+        <div class="lg:col-span-3 glass-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Standing Breakdown</h2>
+            <p class="text-xs text-[#CBD5E1] mt-0.5">Separate view by semester status</p>
+          </div>
+
+          <div class="space-y-4 my-4">
+            <div class="bg-canvas border border-[#262D40] rounded-xl p-3">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs font-semibold text-white">Official CGPA</span>
+                <span id="dash-completed-cgpa" class="font-mono text-xl font-extrabold text-emerald-400 tabular-nums">—</span>
+              </div>
+              <div class="text-[11px] text-[#94A3B8] mt-0.5">Completed semesters only</div>
+            </div>
+
+            <div class="bg-canvas border border-[#262D40] rounded-xl p-3">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs font-semibold text-white">Current Semester GPA</span>
+                <span id="dash-inprogress-gpa" class="font-mono text-xl font-extrabold text-amber-400 tabular-nums">—</span>
+              </div>
+              <div class="text-[11px] text-[#94A3B8] mt-0.5">In-progress semesters only</div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#262D40] flex items-center justify-between text-xs">
+            <span class="font-medium text-[#CBD5E1]">Total Quality Points</span>
+            <span id="dash-quality-points" class="font-mono text-sm font-bold text-white tabular-nums">0.00</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Target CGPA Solver (5 cols) -->
+        <div class="lg:col-span-5 glass-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-white">Target CGPA Solver</h2>
+                <p class="text-xs text-[#CBD5E1] mt-0.5">Slide or enter your goal to see required grades</p>
+              </div>
+              <div id="target-presets-container" class="flex items-center gap-1.5">
+                <!-- Presets rendered by JS -->
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3.5 mt-3">
+              <input id="target-cgpa-input" type="number" step="0.01" min="0" max="4.00" value="3.50"
+                aria-label="Target CGPA"
+                oninput="handleTargetInput(this.value)"
+                class="minimal-input w-24 px-2.5 py-1.5 text-center font-mono font-extrabold text-lg text-white tabular-nums" />
+              <input id="target-cgpa-slider" type="range" min="2.00" max="4.00" step="0.01" value="3.50"
+                aria-label="Target CGPA Slider"
+                oninput="handleTargetInput(this.value)"
+                class="flex-1" />
+            </div>
+          </div>
+
+          <!-- Primary Solver Readouts -->
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-[#262D40]">
+            <div class="bg-canvas border border-[#262D40] rounded-xl p-3">
+              <div class="text-[11px] font-semibold text-[#CBD5E1]">Required GPA (Planned)</div>
+              <div id="solver-req-planned" class="text-xl font-mono font-extrabold text-white tabular-nums mt-1">—</div>
+              <div id="solver-req-planned-sub" class="text-[11px] text-[#94A3B8] mt-0.5">No planned semesters</div>
+            </div>
+            <div class="bg-canvas border border-[#262D40] rounded-xl p-3">
+              <div class="text-[11px] font-semibold text-[#CBD5E1]">Quality Point Buffer</div>
+              <div id="solver-buffer" class="text-xl font-mono font-extrabold text-emerald-400 tabular-nums mt-1">+0.00</div>
+              <div id="solver-buffer-sub" class="text-[11px] text-[#94A3B8] mt-0.5">On target</div>
+            </div>
+          </div>
+
+          <!-- Expandable Future Semester Simulator -->
+          <div class="mt-3 pt-3 border-t border-[#262D40]">
+            <button type="button" onclick="toggleFutureDrawer()" class="w-full flex items-center justify-between text-xs font-semibold text-white hover:text-[var(--accent-text)] transition-colors cursor-pointer">
+              <span>Future Semester Simulator (What-If)</span>
+              <span id="future-drawer-chevron" class="text-[#CBD5E1]">▾</span>
+            </button>
+            <div id="future-drawer-body" class="hidden mt-2.5 bg-canvas border border-[#334155] rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 text-[#CBD5E1]">
+                <span>In my next</span>
+                <input id="future-credits-input" type="number" min="1" max="60" value="15"
+                  aria-label="Future Semester Credits"
+                  oninput="recalculateAll()"
+                  class="minimal-input w-14 px-1.5 py-1 text-center font-mono font-bold text-white" />
+                <span>credits, I need:</span>
+              </div>
+              <div class="text-right font-mono">
+                <span id="solver-req-future" class="text-sm font-extrabold text-amber-400 tabular-nums">0.00</span>
+                <span class="text-[#CBD5E1] text-xs font-semibold"> GPA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SEMESTERS LIST & PRIMARY ADD SEMESTER BUTTON                      -->
+      <!-- ================================================================= -->
+      <section id="semesters-container" class="space-y-6">
+        <!-- Semesters rendered dynamically -->
+      </section>
+
+      <div class="pt-1">
+        <button onclick="addSemester()" class="tactile-btn tactile-primary w-full py-3.5 text-sm gap-2">
+          <span class="text-base">+</span>
+          <span>Add Semester</span>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Hidden Offscreen Scorecard Container for Clean PNG Rendering -->
+  <div id="png-export-wrapper" class="fixed left-[-9999px] top-0 pointer-events-none">
+    <div id="scorecard-capture" class="w-[820px] bg-[#090A0F] text-[#F8FAFC] p-8 border border-[#334155] font-sans">
+      <!-- Populated dynamically right before PNG capture -->
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CARRY MARK -> FINAL EXAM CALCULATOR                          -->
+  <!-- ===================================================================== -->
+  <div id="exam-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="glass-card max-w-lg w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-[#262D40] pb-4">
+        <div>
+          <span class="text-xs font-mono font-bold uppercase tracking-wider theme-text">Carry Mark Calculator</span>
+          <h3 id="exam-modal-title" class="text-lg font-bold text-white mt-0.5">Course Title</h3>
+        </div>
+        <button onclick="closeExamModal()" class="tactile-btn w-9 h-9 text-sm text-white shrink-0" title="Close">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-canvas border border-[#262D40] rounded-xl p-3">
+          <label for="modal-carry-earned" class="block text-xs font-semibold text-[#CBD5E1] mb-1.5">Carry Earned</label>
+          <input id="modal-carry-earned" type="number" step="0.1" min="0" max="100" oninput="updateExamModalCalc()"
+            class="minimal-input w-full px-2.5 py-1.5 font-mono font-bold text-base text-white" />
+        </div>
+        <div class="bg-canvas border border-[#262D40] rounded-xl p-3">
+          <label for="modal-carry-max" class="block text-xs font-semibold text-[#CBD5E1] mb-1.5">Carry Max</label>
+          <input id="modal-carry-max" type="number" step="1" min="1" max="100" oninput="handleCarryMaxChange(this.value)"
+            class="minimal-input w-full px-2.5 py-1.5 font-mono font-bold text-base text-white" />
+        </div>
+        <div class="bg-canvas border border-[#262D40] rounded-xl p-3">
+          <label for="modal-final-weight" class="block text-xs font-semibold text-[#CBD5E1] mb-1.5">Final Weight</label>
+          <input id="modal-final-weight" type="number" step="1" min="0" max="100" oninput="updateExamModalCalc()"
+            class="minimal-input w-full px-2.5 py-1.5 font-mono font-bold text-base text-amber-400" />
+        </div>
+      </div>
+
+      <!-- Plain-Language Explanation & Live Coursework Standing -->
+      <div class="bg-canvas border border-[#262D40] rounded-xl px-4 py-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-[#CBD5E1] font-sans font-semibold">Current Coursework Standing:</span>
+          <span id="modal-carry-standing" class="font-bold text-emerald-400">0.0 / 60 (0.0%)</span>
+        </div>
+        <p id="modal-weight-explanation" class="text-xs text-[#94A3B8]">
+          Final exam is worth 40% of your 100-mark total.
+        </p>
+      </div>
+
+      <div class="overflow-y-auto max-h-64 border border-[#262D40] rounded-xl">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead class="sticky top-0 bg-canvas text-[#CBD5E1] border-b border-[#262D40]">
+            <tr>
+              <th class="py-2.5 px-3 font-bold">Grade</th>
+              <th class="py-2.5 px-3 font-bold">Total</th>
+              <th class="py-2.5 px-3 font-bold">Final Needed</th>
+              <th class="py-2.5 px-3 text-right font-bold">Action</th>
+            </tr>
+          </thead>
+          <tbody id="exam-modal-tbody" class="divide-y divide-[#262D40] bg-surface">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button onclick="clearCarryMarksFromCourse()" class="tactile-btn px-3.5 py-2 text-xs text-[#CBD5E1] hover:text-rose-300">
+          Clear Carry Mark
+        </button>
+        <button onclick="saveExamModalAndClose()" class="tactile-btn tactile-primary px-4 py-2 text-xs">
+          Save Carry Mark
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: GRADING SCALE VIEWER / EDITOR                                -->
+  <!-- ===================================================================== -->
+  <div id="scale-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="glass-card max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b border-[#262D40] pb-4">
+        <div>
+          <span id="scale-modal-sub" class="text-xs font-mono font-bold uppercase tracking-wider theme-text">Grading Scheme</span>
+          <h3 id="scale-modal-title" class="text-lg font-bold text-white mt-0.5">Grade Point Scale</h3>
+        </div>
+        <button onclick="closeScaleModal()" class="tactile-btn w-9 h-9 text-sm text-white shrink-0" title="Close">✕</button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 border border-[#262D40] rounded-xl">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead class="sticky top-0 bg-canvas text-[#CBD5E1] border-b border-[#262D40]">
+            <tr>
+              <th class="py-2.5 px-3 font-bold">Grade</th>
+              <th class="py-2.5 px-3 font-bold">Min Mark (%)</th>
+              <th class="py-2.5 px-3 font-bold">Grade Point</th>
+            </tr>
+          </thead>
+          <tbody id="scale-modal-tbody" class="divide-y divide-[#262D40]">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button onclick="resetDefaultScale()" class="tactile-btn px-3.5 py-2 text-xs">
+          Restore Default
+        </button>
+        <button onclick="saveScaleModal()" class="tactile-btn tactile-primary px-4 py-2 text-xs">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CONFIRMATION DIALOG                                          -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="glass-card max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-bold text-white">Confirm Action</h3>
+      <p id="confirm-modal-desc" class="text-sm text-[#CBD5E1] leading-relaxed">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="tactile-btn px-4 py-2 text-xs">Cancel</button>
+        <button id="confirm-modal-yes" class="tactile-btn tactile-primary px-4 py-2 text-xs">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. UNIVERSITY PROFILES (OFFICIAL GRADING SCALES & ZERO PERSONAL DATA)
+    // =========================================================================
+    const ACTIVE_UNI_KEY = 'public_gpa_active_uni_v3';
+    const GUIDE_DISMISSED_KEY = 'public_gpa_guide_dismissed_v1';
+
+    const UNI_CONFIGS = {
+      uniten: {
+        id: 'uniten',
+        shortName: 'UNITEN',
+        fullName: 'Universiti Tenaga Nasional',
+        storageKey: 'uniten_gpa_workspace_v3',
+        decimals: 2,
+        defaultTarget: 3.50,
+        sliderStep: 0.01,
+        barGradCSS: 'linear-gradient(90deg, #0284C7, #0EA5E9, #38BDF8)',
+        accentHex: '#38BDF8',
+        presets: [
+          { label: '3.00', val: 3.00, title: 'Honours Standing' },
+          { label: '3.50', val: 3.50, title: "UNITEN Dean's List", highlight: true },
+          { label: '3.75', val: 3.75, title: 'First Class Target' }
+        ],
+        gradeScale: [
+          { grade: 'A+', minScore: 90, points: 4.00, tier: 'primary' },
+          { grade: 'A',  minScore: 80, points: 4.00, tier: 'primary' },
+          { grade: 'A-', minScore: 75, points: 3.67, tier: 'emerald' },
+          { grade: 'B+', minScore: 70, points: 3.33, tier: 'emerald' },
+          { grade: 'B',  minScore: 65, points: 3.00, tier: 'neutral' },
+          { grade: 'B-', minScore: 60, points: 2.67, tier: 'neutral' },
+          { grade: 'C+', minScore: 55, points: 2.33, tier: 'neutral' },
+          { grade: 'C',  minScore: 50, points: 2.00, tier: 'neutral' },
+          { grade: 'C-', minScore: 47, points: 1.67, tier: 'rose' },
+          { grade: 'D+', minScore: 44, points: 1.33, tier: 'rose' },
+          { grade: 'D',  minScore: 40, points: 1.00, tier: 'rose' },
+          { grade: 'E',  minScore: 0,  points: 0.00, tier: 'rose' }
+        ],
+        quickPills: ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'E'],
+        evaluateStanding(cgpa, credits) {
+          if (credits === 0) return { label: 'NO CREDITS', tone: 'neutral' };
+          if (cgpa >= 3.50) return { label: "DEAN'S LIST", tone: 'theme' };
+          if (cgpa >= 3.00) return { label: 'HONOURS', tone: 'emerald' };
+          if (cgpa >= 2.00) return { label: 'GOOD STANDING', tone: 'neutral' };
+          return { label: 'PROBATION', tone: 'rose' };
+        },
+        getDefaultSemesters() {
+          return [
+            {
+              id: 'sem-uniten-1',
+              name: 'Semester 1',
+              status: 'completed',
+              hidden: false,
+              subjects: [
+                { id: 'u-sub-1', code: 'MPU3142', name: 'Bahasa Melayu Komunikasi', credits: 2, grade: 'A', score: 85, carryEarned: null, carryMax: 70, finalWeight: 30 },
+                { id: 'u-sub-2', code: 'MPU31122', name: 'Malaysian Citra', credits: 2, grade: 'A', score: 84, carryEarned: null, carryMax: 70, finalWeight: 30 },
+                { id: 'u-sub-3', code: 'CORE1013', name: 'Core Subject 1', credits: 3, grade: 'A-', score: 77, carryEarned: null, carryMax: 60, finalWeight: 40 }
+              ]
+            },
+            {
+              id: 'sem-uniten-2',
+              name: 'Semester 2',
+              status: 'in_progress',
+              hidden: false,
+              subjects: [
+                { id: 'u-sub-4', code: 'MPU3372', name: 'Integrity & Anti-Corruption (KIAR)', credits: 2, grade: 'A', score: 82, carryEarned: null, carryMax: 70, finalWeight: 30 },
+                { id: 'u-sub-5', code: 'CORE1024', name: 'Major Core Module 1', credits: 4, grade: 'A', score: 81, carryEarned: null, carryMax: 60, finalWeight: 40 },
+                { id: 'u-sub-6', code: 'CORE1033', name: 'Major Core Module 2', credits: 3, grade: 'A-', score: 76, carryEarned: null, carryMax: 60, finalWeight: 40 },
+                { id: 'u-sub-7', code: 'PROG1013', name: 'Computing Fundamentals', credits: 3, grade: 'B+', score: 72, carryEarned: null, carryMax: 60, finalWeight: 40 }
+              ]
+            }
+          ];
+        }
+      },
+
+      upm: {
+        id: 'upm',
+        shortName: 'UPM',
+        fullName: 'Universiti Putra Malaysia',
+        storageKey: 'upm_gpa_workspace_v3',
+        decimals: 3,
+        defaultTarget: 3.750,
+        sliderStep: 0.005,
+        barGradCSS: 'linear-gradient(90deg, #9F1239, #BE123C, #E11D48)',
+        accentHex: '#FB7185',
+        presets: [
+          { label: '3.000', val: 3.000, title: 'Second Class Upper' },
+          { label: '3.500', val: 3.500, title: '3.500 Target' },
+          { label: '3.750', val: 3.750, title: "UPM First Class / Dean's List", highlight: true }
+        ],
+        gradeScale: [
+          { grade: 'A',  minScore: 80, points: 4.000, tier: 'primary' },
+          { grade: 'A-', minScore: 75, points: 3.750, tier: 'primary' },
+          { grade: 'B+', minScore: 70, points: 3.500, tier: 'emerald' },
+          { grade: 'B',  minScore: 65, points: 3.250, tier: 'emerald' },
+          { grade: 'B-', minScore: 60, points: 3.000, tier: 'neutral' },
+          { grade: 'C+', minScore: 55, points: 2.750, tier: 'neutral' },
+          { grade: 'C',  minScore: 50, points: 2.500, tier: 'neutral' },
+          { grade: 'C-', minScore: 47, points: 2.250, tier: 'rose' },
+          { grade: 'D+', minScore: 44, points: 2.000, tier: 'rose' },
+          { grade: 'D',  minScore: 40, points: 1.750, tier: 'rose' },
+          { grade: 'F',  minScore: 0,  points: 0.000, tier: 'rose' }
+        ],
+        quickPills: ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'],
+        evaluateStanding(cgpa, credits) {
+          if (credits === 0) return { label: 'NO CREDITS', tone: 'neutral' };
+          if (cgpa >= 3.750) return { label: "FIRST CLASS / DEAN'S", tone: 'theme' };
+          if (cgpa >= 3.000) return { label: '2ND CLASS UPPER', tone: 'emerald' };
+          if (cgpa >= 2.000) return { label: 'GOOD STANDING', tone: 'neutral' };
+          return { label: 'PROBATION', tone: 'rose' };
+        },
+        getDefaultSemesters() {
+          return [
+            {
+              id: 'sem-upm-1',
+              name: 'Semester 1',
+              status: 'completed',
+              hidden: false,
+              subjects: [
+                { id: 'p-sub-1', code: 'SKP2101', name: 'Kenegaraan Malaysia', credits: 3, grade: 'A', score: 84, carryEarned: null, carryMax: 70, finalWeight: 30 },
+                { id: 'p-sub-2', code: 'BBI2423', name: 'Academic Interaction and Presentation', credits: 3, grade: 'A-', score: 77, carryEarned: null, carryMax: 70, finalWeight: 30 },
+                { id: 'p-sub-3', code: 'PRT2009', name: 'Agriculture and Life', credits: 2, grade: 'A', score: 85, carryEarned: null, carryMax: 70, finalWeight: 30 }
+              ]
+            },
+            {
+              id: 'sem-upm-2',
+              name: 'Semester 2',
+              status: 'in_progress',
+              hidden: false,
+              subjects: [
+                { id: 'p-sub-4', code: 'SKP2203', name: 'Tamadun Islam dan Tamadun Asia', credits: 2, grade: 'A', score: 82, carryEarned: null, carryMax: 70, finalWeight: 30 },
+                { id: 'p-sub-5', code: 'BBI2424', name: 'Academic Writing', credits: 3, grade: 'A-', score: 76, carryEarned: null, carryMax: 70, finalWeight: 30 },
+                { id: 'p-sub-6', code: 'CORE3103', name: 'Faculty Core Course 1', credits: 3, grade: 'A-', score: 75, carryEarned: null, carryMax: 60, finalWeight: 40 },
+                { id: 'p-sub-7', code: 'MAJR3203', name: 'Major Course 1', credits: 3, grade: 'B+', score: 72, carryEarned: null, carryMax: 60, finalWeight: 40 }
+              ]
+            }
+          ];
+        }
+      }
+    };
+
+    // Active Application State
+    let currentUniId = 'uniten';
+    let setupStartMode = 'sample';
+    let appState = {
+      studentName: '',
+      semesters: [],
+      gradeScale: [],
+      targetCGPA: 3.50,
+      soundEnabled: true,
+      sidebarCollapsed: false
+    };
+
+    // Undo / Redo Stacks
+    const MAX_HISTORY = 40;
+    let undoStack = [];
+    let redoStack = [];
+    let isRestoringHistory = false;
+    let activeExamSubject = { semId: null, subId: null };
+    let pendingConfirmType = null;
+
+    function getUniCfg() {
+      return UNI_CONFIGS[currentUniId] || UNI_CONFIGS.uniten;
+    }
+
+    function fmtGPA(val) {
+      return Number(val || 0).toFixed(getUniCfg().decimals);
+    }
+
+    // =========================================================================
+    // 2. QUICK GUIDE DISMISSAL & UNIVERSITY SETUP PICKER
+    // =========================================================================
+    function dismissQuickGuide() {
+      localStorage.setItem(GUIDE_DISMISSED_KEY, '1');
+      const banner = document.getElementById('quick-guide-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function applyQuickGuideVisibility() {
+      const dismissed = localStorage.getItem(GUIDE_DISMISSED_KEY) === '1';
+      const banner = document.getElementById('quick-guide-banner');
+      if (banner) banner.classList.toggle('hidden', dismissed);
+    }
+
+    function setSetupStartMode(mode) {
+      setupStartMode = mode;
+      const sampleBtn = document.getElementById('mode-sample-btn');
+      const blankBtn = document.getElementById('mode-blank-btn');
+      if (mode === 'sample') {
+        sampleBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-[#232A3D] text-white shadow';
+        blankBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors text-[#CBD5E1] hover:text-white';
+      } else {
+        blankBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-[#232A3D] text-white shadow';
+        sampleBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors text-[#CBD5E1] hover:text-white';
+      }
+    }
+
+    function refreshSetupLauncherStatus() {
+      ['uniten', 'upm'].forEach(uid => {
+        const el = document.getElementById(`setup-status-${uid}`);
+        if (!el) return;
+        const raw = localStorage.getItem(UNI_CONFIGS[uid].storageKey);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            const count = Array.isArray(parsed.semesters) ? parsed.semesters.length : 0;
+            el.textContent = `${count} SAVED SEM${count === 1 ? '' : 'S'}`;
+            el.className = 'font-mono text-xs font-bold text-emerald-400';
+          } catch (e) {
+            el.textContent = 'READY';
+          }
+        } else {
+          el.textContent = 'NEW';
+          el.className = 'font-mono text-xs font-semibold text-[#94A3B8]';
+        }
+      });
+    }
+
+    function openSetupOverlay(allowClose = true) {
+      refreshSetupLauncherStatus();
+      const closeBtn = document.getElementById('setup-close-btn');
+      if (closeBtn) closeBtn.classList.toggle('hidden', !allowClose);
+      const overlay = document.getElementById('setup-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeSetupOverlay() {
+      const overlay = document.getElementById('setup-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function selectUniversity(uniId) {
+      if (!UNI_CONFIGS[uniId]) return;
+      currentUniId = uniId;
+      localStorage.setItem(ACTIVE_UNI_KEY, uniId);
+      applyUniversityThemeUI();
+      loadUniversityData(uniId, setupStartMode);
+      closeSetupOverlay();
+      showToast(`Loaded ${UNI_CONFIGS[uniId].shortName} planner`);
+    }
+
+    function applyUniversityThemeUI() {
+      const cfg = getUniCfg();
+      document.documentElement.setAttribute('data-uni', cfg.id);
+      document.getElementById('header-uni-short').textContent = cfg.shortName;
+
+      const maxStr = (4).toFixed(cfg.decimals);
+      document.getElementById('dash-cgpa-max').textContent = `/ ${maxStr}`;
+
+      const presetsContainer = document.getElementById('target-presets-container');
+      presetsContainer.innerHTML = cfg.presets.map(p => `
+        <button type="button" onclick="setTargetCGPA(${p.val})" title="${p.title}"
+          class="tactile-btn px-2.5 py-1 text-xs font-mono ${p.highlight ? 'tactile-primary' : 'text-white'}">
+          ${p.label}
+        </button>
+      `).join('');
+
+      const targetInput = document.getElementById('target-cgpa-input');
+      const targetSlider = document.getElementById('target-cgpa-slider');
+      targetInput.step = cfg.sliderStep;
+      targetInput.max = maxStr;
+      targetSlider.step = cfg.sliderStep;
+      targetSlider.max = maxStr;
+    }
+
+    // =========================================================================
+    // 3. UNDO / REDO HISTORY ENGINE
+    // =========================================================================
+    function createSnapshot() {
+      return JSON.stringify({
+        studentName: appState.studentName,
+        semesters: appState.semesters,
+        gradeScale: appState.gradeScale,
+        targetCGPA: appState.targetCGPA
+      });
+    }
+
+    function pushHistorySnapshot() {
+      if (isRestoringHistory) return;
+      const snap = createSnapshot();
+      if (undoStack.length > 0 && undoStack[undoStack.length - 1] === snap) return;
+      undoStack.push(snap);
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack = [];
+      updateUndoRedoUI();
+    }
+
+    function undoAction() {
+      if (undoStack.length <= 1) return;
+      isRestoringHistory = true;
+      redoStack.push(undoStack.pop());
+      const prev = JSON.parse(undoStack[undoStack.length - 1]);
+
+      appState.studentName = prev.studentName || '';
+      appState.semesters = prev.semesters;
+      appState.gradeScale = prev.gradeScale;
+      appState.targetCGPA = prev.targetCGPA;
+
+      syncStudentNameInputs();
+      syncTargetInputs();
+      renderAll();
+      recalculateAll();
+      updateUndoRedoUI();
+      isRestoringHistory = false;
+      showToast('Undid last change');
+    }
+
+    function redoAction() {
+      if (redoStack.length === 0) return;
+      isRestoringHistory = true;
+      const nextStr = redoStack.pop();
+      undoStack.push(nextStr);
+      const next = JSON.parse(nextStr);
+
+      appState.studentName = next.studentName || '';
+      appState.semesters = next.semesters;
+      appState.gradeScale = next.gradeScale;
+      appState.targetCGPA = next.targetCGPA;
+
+      syncStudentNameInputs();
+      syncTargetInputs();
+      renderAll();
+      recalculateAll();
+      updateUndoRedoUI();
+      isRestoringHistory = false;
+      showToast('Redid change');
+    }
+
+    function updateUndoRedoUI() {
+      const undoBtn = document.getElementById('undo-btn');
+      const redoBtn = document.getElementById('redo-btn');
+      if (undoBtn) undoBtn.disabled = undoStack.length <= 1;
+      if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redoAction();
+        else undoAction();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redoAction();
+      }
+    });
+
+    // =========================================================================
+    // 4. MECHANICAL KEYCAP SWITCH SOUND SYNTHESIZER
+    // =========================================================================
+    let audioCtx = null;
+
+    function playMechanicalClick() {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1550, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.02);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.025);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      if (appState.soundEnabled) playMechanicalClick();
+      updateSoundButtonUI();
+      saveState(false);
+    }
+
+    function updateSoundButtonUI() {
+      const iconEl = document.getElementById('sound-icon');
+      const labelEl = document.getElementById('sound-label');
+      if (iconEl) iconEl.textContent = appState.soundEnabled ? '🔊' : '🔇';
+      if (labelEl) labelEl.textContent = appState.soundEnabled ? 'Sound: On' : 'Sound: Off';
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.tactile-btn, .grade-pill')) {
+        playMechanicalClick();
+      }
+    });
+
+    // =========================================================================
+    // 5. PERSISTENCE (INDEPENDENT LOCALSTORAGE PER UNIVERSITY)
+    // =========================================================================
+    function createBlankSemester(index = 1) {
+      return {
+        id: 'sem-' + Date.now(),
+        name: `Semester ${index}`,
+        status: index === 1 ? 'in_progress' : 'planned',
+        hidden: false,
+        subjects: [
+          {
+            id: 'sub-' + Date.now() + '-1',
+            code: 'SUBJ101',
+            name: 'Subject 1',
+            credits: 3,
+            grade: 'A',
+            score: 80,
+            carryEarned: null,
+            carryMax: 60,
+            finalWeight: 40
+          }
+        ]
+      };
+    }
+
+    function loadUniversityData(uniId, fallbackMode = 'sample') {
+      const cfg = UNI_CONFIGS[uniId] || UNI_CONFIGS.uniten;
+      try {
+        const raw = localStorage.getItem(cfg.storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.studentName = typeof parsed.studentName === 'string' ? parsed.studentName : '';
+          appState.semesters = Array.isArray(parsed.semesters) && parsed.semesters.length > 0
+            ? parsed.semesters.map(s => ({ ...s, hidden: Boolean(s.hidden) }))
+            : (fallbackMode === 'blank' ? [createBlankSemester(1)] : cfg.getDefaultSemesters());
+          appState.gradeScale = Array.isArray(parsed.gradeScale) && parsed.gradeScale.length > 0
+            ? parsed.gradeScale
+            : JSON.parse(JSON.stringify(cfg.gradeScale));
+          appState.targetCGPA = typeof parsed.targetCGPA === 'number' ? parsed.targetCGPA : cfg.defaultTarget;
+          appState.soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
+          appState.sidebarCollapsed = Boolean(parsed.sidebarCollapsed);
+        } else {
+          appState.studentName = '';
+          appState.semesters = fallbackMode === 'blank' ? [createBlankSemester(1)] : cfg.getDefaultSemesters();
+          appState.gradeScale = JSON.parse(JSON.stringify(cfg.gradeScale));
+          appState.targetCGPA = cfg.defaultTarget;
+          appState.sidebarCollapsed = false;
+        }
+      } catch (err) {
+        appState.studentName = '';
+        appState.semesters = cfg.getDefaultSemesters();
+        appState.gradeScale = JSON.parse(JSON.stringify(cfg.gradeScale));
+        appState.targetCGPA = cfg.defaultTarget;
+      }
+
+      undoStack = [createSnapshot()];
+      redoStack = [];
+      updateUndoRedoUI();
+      updateSoundButtonUI();
+      syncStudentNameInputs();
+      syncTargetInputs();
+      applySidebarCollapsedUI();
+      renderAll();
+      recalculateAll();
+    }
+
+    function saveState(recordHistory = true) {
+      if (recordHistory) pushHistorySnapshot();
+      try {
+        localStorage.setItem(getUniCfg().storageKey, JSON.stringify(appState));
+      } catch (err) {}
+    }
+
+    function updateStudentName(val) {
+      appState.studentName = val;
+      syncStudentNameInputs();
+      saveState(false);
+    }
+
+    function syncStudentNameInputs() {
+      const desktopEl = document.getElementById('student-name-input');
+      const mobileEl = document.getElementById('student-name-input-mobile');
+      if (desktopEl && desktopEl.value !== appState.studentName) desktopEl.value = appState.studentName;
+      if (mobileEl && mobileEl.value !== appState.studentName) mobileEl.value = appState.studentName;
+    }
+
+    function exportJSON() {
+      const cfg = getUniCfg();
+      const payload = { university: cfg.id, ...appState };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cfg.id}-gpa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`${cfg.shortName} JSON backup exported`);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.semesters)) throw new Error('Invalid JSON');
+          if (parsed.university && UNI_CONFIGS[parsed.university] && parsed.university !== currentUniId) {
+            currentUniId = parsed.university;
+            localStorage.setItem(ACTIVE_UNI_KEY, currentUniId);
+            applyUniversityThemeUI();
+          }
+          appState.studentName = typeof parsed.studentName === 'string' ? parsed.studentName : '';
+          appState.semesters = parsed.semesters.map(s => ({ ...s, hidden: Boolean(s.hidden) }));
+          if (Array.isArray(parsed.gradeScale) && parsed.gradeScale.length > 0) {
+            appState.gradeScale = parsed.gradeScale;
+          }
+          if (typeof parsed.targetCGPA === 'number') {
+            appState.targetCGPA = parsed.targetCGPA;
+          }
+          syncStudentNameInputs();
+          syncTargetInputs();
+          saveState(true);
+          renderAll();
+          recalculateAll();
+          showToast('Workspace restored from JSON');
+        } catch (err) {
+          showToast('Invalid backup file', 'rose');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 6. SIDEBAR & MENU CONTROLS
+    // =========================================================================
+    function toggleMoreMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('more-menu-dropdown');
+      menu.classList.toggle('hidden');
+    }
+
+    function closeMoreMenu() {
+      const menu = document.getElementById('more-menu-dropdown');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#more-menu-dropdown')) closeMoreMenu();
+    });
+
+    function toggleFutureDrawer() {
+      const body = document.getElementById('future-drawer-body');
+      const chev = document.getElementById('future-drawer-chevron');
+      const isHidden = body.classList.toggle('hidden');
+      if (chev) chev.textContent = isHidden ? '▾' : '▴';
+    }
+
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById('semester-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isMobile = window.innerWidth < 1024;
+
+      if (isMobile) {
+        const isOpen = !sidebar.classList.contains('-translate-x-full');
+        const nextOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+        sidebar.classList.toggle('-translate-x-full', !nextOpen);
+        backdrop.classList.toggle('hidden', !nextOpen);
+      } else {
+        appState.sidebarCollapsed = typeof forceState === 'boolean' ? forceState : !appState.sidebarCollapsed;
+        applySidebarCollapsedUI();
+        saveState(false);
+      }
+    }
+
+    function applySidebarCollapsedUI() {
+      const sidebar = document.getElementById('semester-sidebar');
+      const headerText = document.getElementById('sidebar-header-text');
+      const addLabel = document.getElementById('sidebar-add-label');
+      const collapseIcon = document.getElementById('sidebar-collapse-icon');
+      const collapseLabel = document.getElementById('sidebar-collapse-label');
+      const hiddenBanner = document.getElementById('sidebar-hidden-banner');
+      if (!sidebar) return;
+
+      if (appState.sidebarCollapsed) {
+        sidebar.classList.remove('w-68');
+        sidebar.classList.add('w-16');
+        if (headerText) headerText.classList.add('hidden');
+        if (addLabel) addLabel.classList.add('hidden');
+        if (collapseLabel) collapseLabel.classList.add('hidden');
+        if (collapseIcon) collapseIcon.textContent = '▶';
+        if (hiddenBanner) hiddenBanner.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('w-16');
+        sidebar.classList.add('w-68');
+        if (headerText) headerText.classList.remove('hidden');
+        if (addLabel) addLabel.classList.remove('hidden');
+        if (collapseLabel) collapseLabel.classList.remove('hidden');
+        if (collapseIcon) collapseIcon.textContent = '◀';
+      }
+      renderSidebarList();
+    }
+
+    function scrollToSemester(semId) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (sem && sem.hidden) {
+        sem.hidden = false;
+        saveState(true);
+        renderAll();
+        recalculateAll();
+      }
+      const el = document.getElementById(`card-${semId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.style.borderColor = getUniCfg().accentHex;
+        setTimeout(() => { el.style.borderColor = ''; }, 900);
+      }
+      if (window.innerWidth < 1024) toggleSidebar(false);
+    }
+
+    function toggleSemesterHidden(semId, event) {
+      if (event) event.stopPropagation();
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (!sem) return;
+      sem.hidden = !sem.hidden;
+      saveState(true);
+      renderAll();
+      recalculateAll();
+      showToast(sem.hidden ? `Hidden "${sem.name}" from totals` : `Showing "${sem.name}"`);
+    }
+
+    function unhideAllSemesters() {
+      appState.semesters.forEach(s => { s.hidden = false; });
+      saveState(true);
+      renderAll();
+      recalculateAll();
+      showToast('All semesters unhidden');
+    }
+
+    function renderSidebarList() {
+      const listEl = document.getElementById('sidebar-semester-list');
+      const hiddenBanner = document.getElementById('sidebar-hidden-banner');
+      const hiddenCountEl = document.getElementById('sidebar-hidden-count');
+      if (!listEl) return;
+
+      const hiddenCount = appState.semesters.filter(s => s.hidden).length;
+      if (hiddenBanner && hiddenCountEl) {
+        if (hiddenCount > 0 && !appState.sidebarCollapsed) {
+          hiddenBanner.classList.remove('hidden');
+          hiddenCountEl.textContent = `${hiddenCount} hidden`;
+        } else {
+          hiddenBanner.classList.add('hidden');
+        }
+      }
+
+      listEl.innerHTML = '';
+
+      appState.semesters.forEach((sem, idx) => {
+        let semCredits = 0;
+        let semPoints = 0;
+        sem.subjects.forEach(sub => {
+          const cr = parseFloat(sub.credits) || 0;
+          semCredits += cr;
+          semPoints += cr * getGradePoint(sub.grade);
+        });
+        const semGPA = semCredits > 0 ? fmtGPA(semPoints / semCredits) : fmtGPA(0);
+
+        const dotColor = sem.status === 'completed'
+          ? 'bg-emerald-400'
+          : (sem.status === 'in_progress' ? 'bg-amber-400' : 'bg-[#94A3B8]');
+
+        const item = document.createElement('div');
+
+        if (appState.sidebarCollapsed) {
+          item.className = `flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border cursor-pointer transition-colors ${
+            sem.hidden
+              ? 'bg-canvas/60 border-[#262D40] opacity-50'
+              : 'bg-canvas hover:bg-surfaceHover border-[#334155]'
+          }`;
+          item.title = `${sem.name} • ${semGPA} GPA (${semCredits} credits)`;
+          item.onclick = () => scrollToSemester(sem.id);
+          item.innerHTML = `
+            <span class="w-2 h-2 rounded-full ${dotColor} mb-1"></span>
+            <span class="font-mono text-xs font-bold text-white">S${idx + 1}</span>
+            <span class="font-mono text-[10px] text-[#CBD5E1]">${semGPA}</span>
+          `;
+        } else {
+          item.className = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border cursor-pointer transition-colors ${
+            sem.hidden
+              ? 'bg-canvas/50 border-[#262D40] opacity-55 hover:opacity-85'
+              : 'bg-canvas hover:bg-surfaceHover border-[#334155]'
+          }`;
+          item.onclick = () => scrollToSemester(sem.id);
+
+          item.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+                <span class="text-xs font-bold text-white truncate ${sem.hidden ? 'line-through text-[#94A3B8]' : ''}">${escapeHTML(sem.name)}</span>
+              </div>
+              <div class="pl-4 mt-1 text-xs font-mono text-[#CBD5E1] tabular-nums">
+                GPA <strong class="text-white">${semGPA}</strong> • ${semCredits} credits
+              </div>
+            </div>
+            <button type="button" onclick="toggleSemesterHidden('${sem.id}', event)"
+              class="tactile-btn w-7 h-7 text-xs shrink-0"
+              title="${sem.hidden ? 'Unhide Semester' : 'Hide Semester'}">
+              ${sem.hidden ? '🙈' : '👁'}
+            </button>
+          `;
+        }
+
+        listEl.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 7. GRADE & CGPA CALCULATION ENGINE
+    // =========================================================================
+    function getGradeObj(letter) {
+      return appState.gradeScale.find(g => g.grade === letter) || appState.gradeScale[appState.gradeScale.length - 1];
+    }
+
+    function getGradePoint(letter) {
+      const obj = getGradeObj(letter);
+      return obj ? obj.points : 0;
+    }
+
+    function scoreToGradeLetter(score) {
+      const num = parseFloat(score);
+      if (isNaN(num)) return appState.gradeScale[appState.gradeScale.length - 1].grade;
+      const sorted = [...appState.gradeScale].sort((a, b) => b.minScore - a.minScore);
+      for (const item of sorted) {
+        if (num >= item.minScore) return item.grade;
+      }
+      return sorted[sorted.length - 1].grade;
+    }
+
+    function recalculateAll() {
+      const cfg = getUniCfg();
+      let totalCredits = 0;
+      let totalQualityPoints = 0;
+      let completedCredits = 0;
+      let completedQualityPoints = 0;
+      let inProgressCredits = 0;
+      let inProgressQualityPoints = 0;
+      let plannedCredits = 0;
+
+      appState.semesters.forEach(sem => {
+        let semCredits = 0;
+        let semPoints = 0;
+
+        sem.subjects.forEach(sub => {
+          const cr = Math.max(0, parseFloat(sub.credits) || 0);
+          const gp = getGradePoint(sub.grade);
+          const qp = cr * gp;
+
+          semCredits += cr;
+          semPoints += qp;
+
+          const qpEl = document.getElementById(`qp-${sub.id}`);
+          if (qpEl) qpEl.textContent = `${fmtGPA(qp)} pts`;
+        });
+
+        const semGPA = semCredits > 0 ? (semPoints / semCredits) : 0;
+        const semGpaEl = document.getElementById(`sem-gpa-${sem.id}`);
+        const semCrEl = document.getElementById(`sem-cr-${sem.id}`);
+        if (semGpaEl) semGpaEl.textContent = fmtGPA(semGPA);
+        if (semCrEl) semCrEl.textContent = `${semCredits} credits`;
+
+        // Exclude hidden semesters from all totals & solver math
+        if (!sem.hidden) {
+          totalCredits += semCredits;
+          totalQualityPoints += semPoints;
+
+          if (sem.status === 'completed') {
+            completedCredits += semCredits;
+            completedQualityPoints += semPoints;
+          } else if (sem.status === 'in_progress') {
+            inProgressCredits += semCredits;
+            inProgressQualityPoints += semPoints;
+          } else {
+            plannedCredits += semCredits;
+          }
+        }
+      });
+
+      const projectedCGPA = totalCredits > 0 ? (totalQualityPoints / totalCredits) : 0;
+      const completedCGPA = completedCredits > 0 ? (completedQualityPoints / completedCredits) : null;
+      const inProgressGPA = inProgressCredits > 0 ? (inProgressQualityPoints / inProgressCredits) : null;
+
+      document.getElementById('dash-cgpa').textContent = fmtGPA(projectedCGPA);
+      document.getElementById('dash-completed-cgpa').textContent = completedCGPA !== null ? fmtGPA(completedCGPA) : '—';
+      document.getElementById('dash-inprogress-gpa').textContent = inProgressGPA !== null ? fmtGPA(inProgressGPA) : '—';
+      document.getElementById('dash-total-credits').textContent = totalCredits;
+      document.getElementById('dash-quality-points').textContent = fmtGPA(totalQualityPoints);
+
+      const badgeEl = document.getElementById('dash-status-badge');
+      const standing = cfg.evaluateStanding(projectedCGPA, totalCredits);
+      badgeEl.textContent = standing.label;
+      if (standing.tone === 'theme') {
+        badgeEl.className = 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold border theme-badge shrink-0';
+      } else if (standing.tone === 'emerald') {
+        badgeEl.className = 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/50 shrink-0';
+      } else if (standing.tone === 'rose') {
+        badgeEl.className = 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-950 text-rose-300 border border-rose-500/50 shrink-0';
+      } else {
+        badgeEl.className = 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-surfaceElevated text-white border border-[#334155] shrink-0';
+      }
+
+      const target = Math.min(4.0, Math.max(0, parseFloat(appState.targetCGPA) || cfg.defaultTarget));
+      document.getElementById('cgpa-progress-fill').style.width = `${Math.min(100, (projectedCGPA / 4.0) * 100)}%`;
+      document.getElementById('cgpa-target-marker').style.left = `${Math.min(100, (target / 4.0) * 100)}%`;
+      document.getElementById('bar-target-label').textContent = `Target: ${fmtGPA(target)}`;
+
+      // Solver Buffer
+      const targetTotalPoints = target * totalCredits;
+      const buffer = totalQualityPoints - targetTotalPoints;
+      const bufferEl = document.getElementById('solver-buffer');
+      const bufferSubEl = document.getElementById('solver-buffer-sub');
+
+      if (buffer >= 0) {
+        bufferEl.textContent = `+${fmtGPA(buffer)} pts`;
+        bufferEl.className = 'text-xl font-mono font-extrabold text-emerald-400 tabular-nums mt-1';
+        bufferSubEl.textContent = `Above ${fmtGPA(target)} target`;
+      } else {
+        bufferEl.textContent = `${fmtGPA(buffer)} pts`;
+        bufferEl.className = 'text-xl font-mono font-extrabold text-rose-400 tabular-nums mt-1';
+        bufferSubEl.textContent = `Below ${fmtGPA(target)} target`;
+      }
+
+      // Required GPA on Planned Semesters
+      const lockedQualityPoints = completedQualityPoints + inProgressQualityPoints;
+      const reqPlannedEl = document.getElementById('solver-req-planned');
+      const reqPlannedSubEl = document.getElementById('solver-req-planned-sub');
+
+      if (plannedCredits > 0) {
+        const neededForPlanned = (target * totalCredits) - lockedQualityPoints;
+        const reqGPA = neededForPlanned / plannedCredits;
+
+        if (reqGPA <= 0) {
+          reqPlannedEl.textContent = fmtGPA(0);
+          reqPlannedEl.className = 'text-xl font-mono font-extrabold text-emerald-400 tabular-nums mt-1';
+          reqPlannedSubEl.textContent = `Already secured (${plannedCredits} cr)`;
+        } else if (reqGPA > 4.0) {
+          reqPlannedEl.textContent = `${fmtGPA(reqGPA)} !`;
+          reqPlannedEl.className = 'text-xl font-mono font-extrabold text-rose-400 tabular-nums mt-1';
+          reqPlannedSubEl.textContent = `Exceeds ${fmtGPA(4)} max`;
+        } else {
+          reqPlannedEl.textContent = fmtGPA(reqGPA);
+          reqPlannedEl.className = 'text-xl font-mono font-extrabold text-white tabular-nums mt-1';
+          reqPlannedSubEl.textContent = `Across ${plannedCredits} planned credits`;
+        }
+      } else {
+        reqPlannedEl.textContent = '—';
+        reqPlannedEl.className = 'text-xl font-mono font-extrabold text-[#94A3B8] tabular-nums mt-1';
+        reqPlannedSubEl.textContent = 'Mark a semester as Planned';
+      }
+
+      // Future Semester Simulator
+      const futureCrInput = document.getElementById('future-credits-input');
+      const futureCr = Math.max(1, parseFloat(futureCrInput ? futureCrInput.value : 15) || 15);
+      const combinedCr = totalCredits + futureCr;
+      const reqFutureGPA = ((target * combinedCr) - totalQualityPoints) / futureCr;
+      const reqFutureEl = document.getElementById('solver-req-future');
+
+      if (reqFutureGPA <= 0) {
+        reqFutureEl.textContent = fmtGPA(0);
+        reqFutureEl.className = 'text-sm font-extrabold text-emerald-400 tabular-nums';
+      } else if (reqFutureGPA > 4.0) {
+        reqFutureEl.textContent = `${fmtGPA(reqFutureGPA)} !`;
+        reqFutureEl.className = 'text-sm font-extrabold text-rose-400 tabular-nums';
+      } else {
+        reqFutureEl.textContent = fmtGPA(reqFutureGPA);
+        reqFutureEl.className = 'text-sm font-extrabold text-amber-400 tabular-nums';
+      }
+
+      renderSidebarList();
+    }
+
+    // =========================================================================
+    // 8. CRUD ACTIONS FOR TARGET, SEMESTERS, AND SUBJECTS
+    // =========================================================================
+    function syncTargetInputs() {
+      const cfg = getUniCfg();
+      const val = Math.min(4.0, Math.max(0, parseFloat(appState.targetCGPA) || cfg.defaultTarget));
+      document.getElementById('target-cgpa-input').value = fmtGPA(val);
+      document.getElementById('target-cgpa-slider').value = Math.max(2.0, val);
+    }
+
+    function setTargetCGPA(val) {
+      appState.targetCGPA = parseFloat(val);
+      syncTargetInputs();
+      saveState(true);
+      recalculateAll();
+    }
+
+    function handleTargetInput(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.targetCGPA = Math.min(4.0, Math.max(0, num));
+      document.getElementById('target-cgpa-input').value = appState.targetCGPA;
+      document.getElementById('target-cgpa-slider').value = Math.max(2.0, appState.targetCGPA);
+      saveState(true);
+      recalculateAll();
+    }
+
+    function addSemester() {
+      const nextNum = appState.semesters.length + 1;
+      const newSem = {
+        id: 'sem-' + Date.now(),
+        name: `Semester ${nextNum}`,
+        status: 'planned',
+        hidden: false,
+        subjects: [
+          {
+            id: 'sub-' + Date.now() + '-1',
+            code: `SUBJ${nextNum}01`,
+            name: 'New Course 1',
+            credits: 3,
+            grade: 'A',
+            score: 80,
+            carryEarned: null,
+            carryMax: 60,
+            finalWeight: 40
+          }
+        ]
+      };
+      appState.semesters.push(newSem);
+      saveState(true);
+      renderAll();
+      recalculateAll();
+      showToast(`Added ${newSem.name}`);
+    }
+
+    function deleteSemester(semId) {
+      if (appState.semesters.length <= 1) {
+        showToast('At least one semester is required', 'rose');
+        return;
+      }
+      appState.semesters = appState.semesters.filter(s => s.id !== semId);
+      saveState(true);
+      renderAll();
+      recalculateAll();
+      showToast('Semester removed', 'rose');
+    }
+
+    function updateSemesterName(semId, newName) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (sem && sem.name !== newName) {
+        sem.name = newName;
+        saveState(true);
+        renderSidebarList();
+      }
+    }
+
+    function cycleSemesterStatus(semId) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (!sem) return;
+      const order = ['completed', 'in_progress', 'planned'];
+      sem.status = order[(order.indexOf(sem.status) + 1) % order.length];
+      saveState(true);
+      renderAll();
+      recalculateAll();
+    }
+
+    function addSubject(semId) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (!sem) return;
+      const idx = sem.subjects.length + 1;
+      sem.subjects.push({
+        id: 'sub-' + Date.now() + '-' + idx,
+        code: `SUBJ${idx}03`,
+        name: `Course ${idx}`,
+        credits: 3,
+        grade: 'A',
+        score: 80,
+        carryEarned: null,
+        carryMax: 60,
+        finalWeight: 40
+      });
+      saveState(true);
+      renderAll();
+      recalculateAll();
+    }
+
+    function deleteSubject(semId, subId) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (!sem) return;
+      sem.subjects = sem.subjects.filter(sub => sub.id !== subId);
+      saveState(true);
+      renderAll();
+      recalculateAll();
+    }
+
+    function updateSubjectField(semId, subId, field, value) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (!sem) return;
+      const sub = sem.subjects.find(s => s.id === subId);
+      if (!sub) return;
+
+      if (field === 'credits') {
+        sub.credits = Math.max(0, Math.min(20, parseFloat(value) || 0));
+      } else if (field === 'score') {
+        if (value === '') {
+          sub.score = '';
+        } else {
+          const numScore = Math.max(0, Math.min(100, parseFloat(value) || 0));
+          sub.score = numScore;
+          sub.grade = scoreToGradeLetter(numScore);
+        }
+        saveState(true);
+        renderAll();
+        recalculateAll();
+        return;
+      } else {
+        sub[field] = value;
+      }
+
+      saveState(true);
+      recalculateAll();
+    }
+
+    function selectSubjectGrade(semId, subId, gradeLetter) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (!sem) return;
+      const sub = sem.subjects.find(s => s.id === subId);
+      if (!sub) return;
+
+      sub.grade = gradeLetter;
+      const gradeObj = getGradeObj(gradeLetter);
+      if (gradeObj) sub.score = gradeObj.minScore;
+
+      saveState(true);
+      renderAll();
+      recalculateAll();
+    }
+
+    // =========================================================================
+    // 9. HIGH-CONTRAST SEMESTER & COURSE ROW RENDERING
+    // =========================================================================
+    function renderAll() {
+      const cfg = getUniCfg();
+      const container = document.getElementById('semesters-container');
+      container.innerHTML = '';
+
+      const hiddenSemesters = appState.semesters.filter(s => s.hidden);
+      if (hiddenSemesters.length > 0) {
+        const banner = document.createElement('div');
+        banner.className = 'bg-amber-950/50 border border-amber-500/45 rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs';
+        banner.innerHTML = `
+          <span class="font-semibold text-amber-200">🙈 ${hiddenSemesters.length} hidden semester${hiddenSemesters.length > 1 ? 's' : ''} excluded from all CGPA totals</span>
+          <button onclick="unhideAllSemesters()" class="tactile-btn px-3 py-1 text-xs text-amber-200">Unhide All</button>
+        `;
+        container.appendChild(banner);
+      }
+
+      appState.semesters.forEach((sem) => {
+        if (sem.hidden) return;
+
+        const card = document.createElement('div');
+        card.id = `card-${sem.id}`;
+        card.className = 'glass-card overflow-hidden transition-colors duration-200';
+
+        // Clear Plain-Language Status Pill
+        let statusPill = '';
+        if (sem.status === 'completed') {
+          statusPill = `
+            <button type="button" onclick="cycleSemesterStatus('${sem.id}')" title="Click to switch status"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-xs font-bold text-emerald-300 hover:brightness-110 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Completed Semester
+            </button>`;
+        } else if (sem.status === 'in_progress') {
+          statusPill = `
+            <button type="button" onclick="cycleSemesterStatus('${sem.id}')" title="Click to switch status"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-950 border border-amber-500/50 text-xs font-bold text-amber-300 hover:brightness-110 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Current Semester (In Progress)
+            </button>`;
+        } else {
+          statusPill = `
+            <button type="button" onclick="cycleSemesterStatus('${sem.id}')" title="Click to switch status"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surfaceElevated border border-[#334155] text-xs font-bold text-white hover:border-[#64748B] cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-[#94A3B8]"></span> Planned Semester
+            </button>`;
+        }
+
+        const headerHTML = `
+          <div class="px-5 py-4 border-b border-[#262D40] flex flex-wrap items-center justify-between gap-3 bg-surfaceElevated/60">
+            <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[220px]">
+              <input type="text" value="${escapeHTML(sem.name)}"
+                onchange="updateSemesterName('${sem.id}', this.value)"
+                class="bg-transparent hover:bg-canvas focus:bg-canvas border border-transparent focus:border-[#475569] rounded-lg px-2.5 py-1 font-extrabold text-base sm:text-lg text-white focus:outline-none w-44 sm:w-56 transition-colors"
+                aria-label="Semester Name" />
+              ${statusPill}
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <div class="font-mono text-xs sm:text-sm tabular-nums bg-canvas border border-[#262D40] px-3 py-1.5 rounded-xl flex items-center gap-2">
+                <span class="text-[#CBD5E1] font-sans font-semibold">GPA</span>
+                <span id="sem-gpa-${sem.id}" class="font-extrabold text-white">${fmtGPA(0)}</span>
+                <span class="text-[#475569]">|</span>
+                <span id="sem-cr-${sem.id}" class="text-[#CBD5E1] font-semibold">0 credits</span>
+              </div>
+
+              <button type="button" onclick="toggleSemesterHidden('${sem.id}', event)"
+                class="tactile-btn px-2.5 h-8 text-xs gap-1" title="Temporarily hide this semester from calculations">
+                <span>👁</span>
+                <span class="hidden sm:inline">Hide</span>
+              </button>
+              <button type="button" onclick="deleteSemester('${sem.id}')"
+                class="tactile-btn w-8 h-8 text-xs text-[#CBD5E1] hover:text-rose-300" title="Delete Semester">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+
+        let rowsHTML = '';
+        sem.subjects.forEach(sub => {
+          const gp = getGradePoint(sub.grade);
+          const cr = parseFloat(sub.credits) || 0;
+          const qp = cr * gp;
+
+          const hasCarry = sub.carryEarned !== null && sub.carryEarned !== undefined && sub.carryEarned !== '';
+          const carryMax = parseFloat(sub.carryMax) || 60;
+          const carryPct = hasCarry && carryMax > 0 ? Math.round((parseFloat(sub.carryEarned) / carryMax) * 100) : 0;
+
+          const examBtnLabel = hasCarry ? `Carry: ${carryPct}%` : 'Exam Calculator';
+          const examBtnClass = hasCarry
+            ? 'tactile-btn px-3 h-8 text-xs text-amber-300 border-amber-500/50'
+            : 'tactile-btn px-3 h-8 text-xs';
+
+          const pillsHTML = cfg.quickPills.map(letter => {
+            const gInfo = getGradeObj(letter);
+            const isSelected = sub.grade === letter;
+            const tierClass = gInfo ? `tier-${gInfo.tier}` : '';
+            return `<button type="button" onclick="selectSubjectGrade('${sem.id}', '${sub.id}', '${letter}')"
+              class="grade-pill ${isSelected ? 'selected ' + tierClass : ''}">${letter}</button>`;
+          }).join('');
+
+          rowsHTML += `
+            <div class="px-5 py-4 border-b border-[#262D40] hover:bg-white/[0.02] transition-colors space-y-3">
+              <!-- Top Line: Code + Course Name + Credits + Marks % + Exam Calculator + QP + Remove -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 flex-1 min-w-[230px]">
+                  <input type="text" value="${escapeHTML(sub.code)}"
+                    onchange="updateSubjectField('${sem.id}', '${sub.id}', 'code', this.value)"
+                    placeholder="CODE"
+                    aria-label="Course Code"
+                    class="minimal-input w-24 shrink-0 px-2.5 py-1.5 font-mono text-xs font-bold uppercase theme-text" />
+                  <input type="text" value="${escapeHTML(sub.name)}"
+                    onchange="updateSubjectField('${sem.id}', '${sub.id}', 'name', this.value)"
+                    placeholder="Course Name"
+                    aria-label="Course Name"
+                    class="minimal-input flex-1 min-w-0 px-3 py-1.5 text-sm font-medium text-white" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <!-- Credits -->
+                  <div class="flex items-center gap-1.5 bg-canvas border border-[#334155] rounded-lg px-2.5 py-1.5" title="Credit Hours">
+                    <span class="text-xs font-semibold text-[#CBD5E1]">Credits</span>
+                    <input type="number" min="0" max="20" step="1" value="${sub.credits}"
+                      aria-label="Credits"
+                      onchange="updateSubjectField('${sem.id}', '${sub.id}', 'credits', this.value)"
+                      class="w-7 bg-transparent text-center font-mono text-xs font-bold text-white focus:outline-none tabular-nums" />
+                  </div>
+
+                  <!-- Optional Percentage Score -->
+                  <div class="flex items-center gap-1 bg-canvas border border-[#334155] rounded-lg px-2.5 py-1.5" title="Optional Total Percentage Mark">
+                    <input type="number" min="0" max="100" step="0.5" value="${sub.score}"
+                      aria-label="Percentage Mark"
+                      onchange="updateSubjectField('${sem.id}', '${sub.id}', 'score', this.value)"
+                      placeholder="—"
+                      class="w-9 bg-transparent text-center font-mono text-xs font-bold text-white focus:outline-none tabular-nums" />
+                    <span class="text-xs font-mono font-semibold text-[#CBD5E1]">%</span>
+                  </div>
+
+                  <!-- Carry Mark -> Final Exam Calculator -->
+                  <button type="button" onclick="openExamModal('${sem.id}', '${sub.id}')" class="${examBtnClass}" title="Calculate required final exam marks from carry marks">
+                    ${examBtnLabel}
+                  </button>
+
+                  <!-- Quality Points Readout -->
+                  <span id="qp-${sub.id}" class="font-mono text-xs font-semibold text-[#CBD5E1] tabular-nums min-w-[64px] text-right">${fmtGPA(qp)} pts</span>
+
+                  <!-- Remove Subject -->
+                  <button type="button" onclick="deleteSubject('${sem.id}', '${sub.id}')"
+                    class="tactile-btn w-8 h-8 text-xs text-[#CBD5E1] hover:text-rose-300"
+                    title="Remove Course">
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bottom Line: Tactile Grade Keycap Strip -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold text-[#94A3B8] mr-1">Grade:</span>
+                ${pillsHTML}
+              </div>
+            </div>
+          `;
+        });
+
+        const footerHTML = `
+          <div class="px-5 py-3 bg-canvas/60 flex items-center justify-between">
+            <button type="button" onclick="addSubject('${sem.id}')" class="tactile-btn tactile-primary px-3.5 py-1.5 text-xs gap-1.5">
+              <span>+</span>
+              <span>Add Course</span>
+            </button>
+          </div>
+        `;
+
+        card.innerHTML = headerHTML + rowsHTML + footerHTML;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 10. CARRY MARK -> FINAL EXAM CALCULATOR MODAL
+    // =========================================================================
+    function openExamModal(semId, subId) {
+      const sem = appState.semesters.find(s => s.id === semId);
+      if (!sem) return;
+      const sub = sem.subjects.find(s => s.id === subId);
+      if (!sub) return;
+
+      activeExamSubject = { semId, subId };
+      document.getElementById('exam-modal-title').textContent = `${sub.code} — ${sub.name}`;
+
+      const carryMax = typeof sub.carryMax === 'number' ? sub.carryMax : 60;
+      const carryEarned = (sub.carryEarned !== null && sub.carryEarned !== undefined && sub.carryEarned !== '')
+        ? sub.carryEarned
+        : Math.round(carryMax * 0.8);
+      const finalWeight = typeof sub.finalWeight === 'number' ? sub.finalWeight : Math.max(0, 100 - carryMax);
+
+      document.getElementById('modal-carry-earned').value = carryEarned;
+      document.getElementById('modal-carry-max').value = carryMax;
+      document.getElementById('modal-final-weight').value = finalWeight;
+
+      updateExamModalCalc();
+
+      const modal = document.getElementById('exam-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleCarryMaxChange(val) {
+      const cMax = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      document.getElementById('modal-final-weight').value = Math.max(0, 100 - cMax);
+      updateExamModalCalc();
+    }
+
+    function closeExamModal() {
+      const modal = document.getElementById('exam-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function clearCarryMarksFromCourse() {
+      const { semId, subId } = activeExamSubject;
+      const sem = appState.semesters.find(s => s.id === semId);
+      const sub = sem ? sem.subjects.find(s => s.id === subId) : null;
+      if (sub) {
+        sub.carryEarned = null;
+        saveState(true);
+        renderAll();
+        recalculateAll();
+      }
+      closeExamModal();
+      showToast('Cleared carry mark');
+    }
+
+    function saveExamModalAndClose() {
+      const { semId, subId } = activeExamSubject;
+      const sem = appState.semesters.find(s => s.id === semId);
+      const sub = sem ? sem.subjects.find(s => s.id === subId) : null;
+      if (sub) {
+        sub.carryEarned = parseFloat(document.getElementById('modal-carry-earned').value) || 0;
+        sub.carryMax = parseFloat(document.getElementById('modal-carry-max').value) || 60;
+        sub.finalWeight = parseFloat(document.getElementById('modal-final-weight').value) || 40;
+        saveState(true);
+        renderAll();
+        recalculateAll();
+      }
+      closeExamModal();
+      showToast('Carry mark saved');
+    }
+
+    function updateExamModalCalc() {
+      const earned = parseFloat(document.getElementById('modal-carry-earned').value) || 0;
+      const carryMax = Math.max(1, parseFloat(document.getElementById('modal-carry-max').value) || 60);
+      const finalWeight = Math.max(0, parseFloat(document.getElementById('modal-final-weight').value) || 0);
+
+      const pct = ((earned / carryMax) * 100).toFixed(1);
+      document.getElementById('modal-carry-standing').textContent = `${earned.toFixed(1)} / ${carryMax} (${pct}%)`;
+      document.getElementById('modal-weight-explanation').textContent =
+        `Final exam is worth ${finalWeight}% of your 100-mark total.`;
+
+      const tbody = document.getElementById('exam-modal-tbody');
+      tbody.innerHTML = '';
+
+      appState.gradeScale.filter(g => g.minScore > 0).forEach(g => {
+        const needed = g.minScore - earned;
+        let statusHTML = '';
+        let btnHTML = '';
+
+        if (needed <= 0) {
+          statusHTML = `<span class="text-emerald-400 font-bold">0.0 / ${finalWeight} (Locked)</span>`;
+          btnHTML = `<button type="button" onclick="applyExamTargetGrade('${g.grade}', ${g.minScore})" class="tactile-btn px-2.5 py-1 text-xs text-emerald-300">Apply ${g.grade}</button>`;
+        } else if (needed > finalWeight) {
+          statusHTML = `<span class="text-rose-400 font-semibold">${needed.toFixed(1)} / ${finalWeight} (Over max)</span>`;
+          btnHTML = `<span class="text-[#94A3B8] text-xs">—</span>`;
+        } else {
+          const examPct = finalWeight > 0 ? ((needed / finalWeight) * 100).toFixed(1) : '0.0';
+          statusHTML = `<span class="text-white font-bold">${needed.toFixed(1)} / ${finalWeight}</span> <span class="theme-text font-semibold">(${examPct}%)</span>`;
+          btnHTML = `<button type="button" onclick="applyExamTargetGrade('${g.grade}', ${g.minScore})" class="tactile-btn px-2.5 py-1 text-xs">Apply ${g.grade}</button>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-bold text-white">${g.grade} <span class="text-[#CBD5E1] font-normal">(${fmtGPA(g.points)})</span></td>
+          <td class="py-2.5 px-3 text-[#CBD5E1]">${g.minScore}%</td>
+          <td class="py-2.5 px-3">${statusHTML}</td>
+          <td class="py-2.5 px-3 text-right">${btnHTML}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyExamTargetGrade(gradeLetter, minScore) {
+      const { semId, subId } = activeExamSubject;
+      const sem = appState.semesters.find(s => s.id === semId);
+      const sub = sem ? sem.subjects.find(s => s.id === subId) : null;
+      if (sub) {
+        sub.carryEarned = parseFloat(document.getElementById('modal-carry-earned').value) || 0;
+        sub.carryMax = parseFloat(document.getElementById('modal-carry-max').value) || 60;
+        sub.finalWeight = parseFloat(document.getElementById('modal-final-weight').value) || 40;
+        sub.grade = gradeLetter;
+        sub.score = minScore;
+        saveState(true);
+        renderAll();
+        recalculateAll();
+        showToast(`Applied ${gradeLetter} to ${sub.code}`);
+      }
+      closeExamModal();
+    }
+
+    // =========================================================================
+    // 11. GRADING SCALE EDITOR MODAL
+    // =========================================================================
+    function openScaleModal() {
+      const cfg = getUniCfg();
+      document.getElementById('scale-modal-sub').textContent = cfg.fullName;
+      document.getElementById('scale-modal-title').textContent = `${cfg.shortName} Grading Scale`;
+
+      const tbody = document.getElementById('scale-modal-tbody');
+      tbody.innerHTML = '';
+
+      appState.gradeScale.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-bold text-white">${item.grade}</td>
+          <td class="py-2 px-3">
+            <input type="number" min="0" max="100" step="1" value="${item.minScore}" id="scale-min-${index}"
+              class="minimal-input w-20 px-2 py-1 font-mono text-xs font-bold text-white" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="number" min="0" max="5" step="${cfg.sliderStep}" value="${fmtGPA(item.points)}" id="scale-pts-${index}"
+              class="minimal-input w-24 px-2 py-1 font-mono text-xs font-bold text-emerald-400" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const modal = document.getElementById('scale-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScaleModal() {
+      const modal = document.getElementById('scale-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveScaleModal() {
+      appState.gradeScale.forEach((item, index) => {
+        const minVal = parseFloat(document.getElementById(`scale-min-${index}`).value);
+        const ptsVal = parseFloat(document.getElementById(`scale-pts-${index}`).value);
+        if (!isNaN(minVal)) item.minScore = minVal;
+        if (!isNaN(ptsVal)) item.points = ptsVal;
+      });
+      saveState(true);
+      renderAll();
+      recalculateAll();
+      closeScaleModal();
+      showToast('Updated grading scale');
+    }
+
+    function resetDefaultScale() {
+      const cfg = getUniCfg();
+      appState.gradeScale = JSON.parse(JSON.stringify(cfg.gradeScale));
+      openScaleModal();
+      showToast(`Restored ${cfg.shortName} default scale`);
+    }
+
+    // =========================================================================
+    // 12. CONFIRMATION DIALOG
+    // =========================================================================
+    function confirmAction(type) {
+      const cfg = getUniCfg();
+      pendingConfirmType = type;
+      const titleEl = document.getElementById('confirm-modal-title');
+      const descEl = document.getElementById('confirm-modal-desc');
+
+      if (type === 'reset') {
+        titleEl.textContent = `Load ${cfg.shortName} Sample Courses?`;
+        descEl.textContent = `This loads the default ${cfg.shortName} undergraduate sample semesters. You can press Undo afterwards.`;
+      } else {
+        titleEl.textContent = 'Clear All Data?';
+        descEl.textContent = 'This replaces all semesters with a single blank semester. You can press Undo afterwards.';
+      }
+
+      document.getElementById('confirm-modal-yes').onclick = executeConfirmedAction;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmType = null;
+    }
+
+    function executeConfirmedAction() {
+      const cfg = getUniCfg();
+      if (pendingConfirmType === 'reset') {
+        appState.semesters = cfg.getDefaultSemesters();
+        appState.gradeScale = JSON.parse(JSON.stringify(cfg.gradeScale));
+        appState.targetCGPA = cfg.defaultTarget;
+        syncTargetInputs();
+        saveState(true);
+        renderAll();
+        recalculateAll();
+        showToast(`Loaded ${cfg.shortName} sample`);
+      } else if (pendingConfirmType === 'clear') {
+        appState.semesters = [createBlankSemester(1)];
+        saveState(true);
+        renderAll();
+        recalculateAll();
+        showToast('Workspace cleared');
+      }
+      closeConfirmModal();
+    }
+
+    // =========================================================================
+    // 13. HIGH-CONTRAST PNG SCORECARD GENERATOR
+    // =========================================================================
+    async function downloadScorecardPNG() {
+      const cfg = getUniCfg();
+      const btn = document.getElementById('download-png-btn');
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = '<span>Exporting...</span>';
+
+      try {
+        const captureEl = document.getElementById('scorecard-capture');
+        const cgpaText = document.getElementById('dash-cgpa').textContent;
+        const completedText = document.getElementById('dash-completed-cgpa').textContent;
+        const inProgText = document.getElementById('dash-inprogress-gpa').textContent;
+        const creditsText = document.getElementById('dash-total-credits').textContent;
+        const qpText = document.getElementById('dash-quality-points').textContent;
+        const statusText = document.getElementById('dash-status-badge').textContent;
+        const cleanName = (appState.studentName || '').trim();
+
+        const visibleSemesters = appState.semesters.filter(s => !s.hidden);
+
+        let semBlocksHTML = '';
+        visibleSemesters.forEach(sem => {
+          let semCr = 0;
+          let semQp = 0;
+          let subLines = '';
+
+          sem.subjects.forEach(sub => {
+            const cr = parseFloat(sub.credits) || 0;
+            const gp = getGradePoint(sub.grade);
+            semCr += cr;
+            semQp += cr * gp;
+
+            subLines += `
+              <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #262D40; font-size:13px;">
+                <div>
+                  <span style="font-family:'JetBrains Mono',monospace; color:${cfg.accentHex}; font-weight:700; margin-right:10px;">${escapeHTML(sub.code)}</span>
+                  <span style="color:#F8FAFC; font-weight:500;">${escapeHTML(sub.name)}</span>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace; color:#CBD5E1;">
+                  <span>${cr} cr</span>
+                  <span style="margin:0 12px; color:#FFFFFF; font-weight:700;">${sub.grade}</span>
+                  <span style="color:${cfg.accentHex}; font-weight:600;">(${fmtGPA(cr * gp)})</span>
+                </div>
+              </div>
+            `;
+          });
+
+          const semGpa = semCr > 0 ? fmtGPA(semQp / semCr) : fmtGPA(0);
+          const statusLabel = sem.status === 'completed' ? 'COMPLETED' : (sem.status === 'in_progress' ? 'IN PROGRESS' : 'PLANNED');
+
+          semBlocksHTML += `
+            <div style="background:#12151E; border:1px solid #262D40; border-radius:14px; padding:16px; margin-bottom:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid #262D40;">
+                <div style="font-weight:700; font-size:15px; color:#FFFFFF;">
+                  ${escapeHTML(sem.name)}
+                  <span style="font-family:'JetBrains Mono',monospace; font-size:10px; padding:2px 8px; border-radius:6px; margin-left:8px; background:#1A1F2E; color:#CBD5E1; border:1px solid #334155;">
+                    ${statusLabel}
+                  </span>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:${cfg.accentHex}; font-weight:700;">
+                  GPA ${semGpa} • ${semCr} CREDITS
+                </div>
+              </div>
+              ${subLines || '<div style="font-size:12px; color:#CBD5E1;">No courses listed</div>'}
+            </div>
+          `;
+        });
+
+        const studentLineHTML = cleanName
+          ? `<div style="font-size:16px; font-weight:700; color:#FFFFFF; margin-top:4px;">${escapeHTML(cleanName)}</div>`
+          : '';
+
+        captureEl.innerHTML = `
+          <div style="height:4px; width:100%; background:${cfg.barGradCSS}; margin-bottom:20px; border-radius:2px;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #262D40; padding-bottom:18px; margin-bottom:20px;">
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:${cfg.accentHex}; font-weight:700; letter-spacing:1px;">${cfg.fullName.toUpperCase()}</div>
+              <div style="font-size:22px; font-weight:800; color:#FFFFFF; margin-top:3px;">${cfg.shortName} Academic Summary</div>
+              ${studentLineHTML}
+              <div style="font-size:12px; color:#CBD5E1; margin-top:4px;">${new Date().toLocaleDateString('en-MY', { dateStyle: 'long' })}</div>
+            </div>
+            <div style="text-align:right; background:#12151E; border:1px solid #334155; padding:12px 18px; border-radius:14px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#CBD5E1; font-weight:700;">PROJECTED CGPA</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:32px; font-weight:800; color:#FFFFFF; line-height:1.1;">${cgpaText}</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:${cfg.accentHex}; font-weight:700; margin-top:4px;">${statusText}</div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:20px; font-family:'JetBrains Mono',monospace;">
+            <div style="background:#12151E; border:1px solid #262D40; padding:12px; border-radius:12px; text-align:center;">
+              <div style="font-size:10px; color:#CBD5E1; font-weight:700;">OFFICIAL CGPA</div>
+              <div style="font-size:16px; font-weight:800; color:#34D399; margin-top:3px;">${completedText}</div>
+            </div>
+            <div style="background:#12151E; border:1px solid #262D40; padding:12px; border-radius:12px; text-align:center;">
+              <div style="font-size:10px; color:#CBD5E1; font-weight:700;">CURRENT GPA</div>
+              <div style="font-size:16px; font-weight:800; color:#FBBF24; margin-top:3px;">${inProgText}</div>
+            </div>
+            <div style="background:#12151E; border:1px solid #262D40; padding:12px; border-radius:12px; text-align:center;">
+              <div style="font-size:10px; color:#CBD5E1; font-weight:700;">TOTAL CREDITS</div>
+              <div style="font-size:16px; font-weight:800; color:#FFFFFF; margin-top:3px;">${creditsText}</div>
+            </div>
+            <div style="background:#12151E; border:1px solid #262D40; padding:12px; border-radius:12px; text-align:center;">
+              <div style="font-size:10px; color:#CBD5E1; font-weight:700;">QUALITY PTS</div>
+              <div style="font-size:16px; font-weight:800; color:#FFFFFF; margin-top:3px;">${qpText}</div>
+            </div>
+          </div>
+
+          ${semBlocksHTML}
+        `;
+
+        const canvas = await html2canvas(captureEl, {
+          backgroundColor: '#090A0F',
+          scale: 2
+        });
+
+        const filePrefix = cleanName ? cleanName.replace(/[^a-zA-Z0-9_-]/g, '_') : cfg.shortName;
+        const link = document.createElement('a');
+        link.download = `${filePrefix}-CGPA-${cgpaText}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        showToast('Scorecard PNG downloaded');
+      } catch (err) {
+        showToast('Could not export PNG', 'rose');
+      } finally {
+        btn.innerHTML = originalHTML;
+      }
+    }
+
+    // =========================================================================
+    // 14. TOAST & UTILITIES
+    // =========================================================================
+    function showToast(message, tone = 'theme') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = tone === 'rose'
+        ? 'border-rose-500 text-rose-100'
+        : 'border-[#475569] text-white';
+      toast.className = `bg-surface border ${borderClass} px-4 py-2.5 rounded-xl shadow-2xl font-sans text-xs font-semibold transition-all duration-300 translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 15. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyQuickGuideVisibility();
+      const savedUni = localStorage.getItem(ACTIVE_UNI_KEY);
+      if (savedUni && UNI_CONFIGS[savedUni]) {
+        currentUniId = savedUni;
+        applyUniversityThemeUI();
+        loadUniversityData(currentUniId);
+      } else {
+        currentUniId = 'uniten';
+        applyUniversityThemeUI();
+        loadUniversityData('uniten');
+        openSetupOverlay(false);
+      }
+    });
+  </script>
+</body>
+</html>

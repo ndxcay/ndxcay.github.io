@@ -29,20 +29,11 @@ All calculations run locally in the browser with automatic `localStorage` persis
 
 ### Use Online (GitHub Pages)
 Visit the live deployment at:
-`https://<your-username>.github.io/<your-repo-name>/`
+`https://ndxcay.github.io/`
 
 ### Run Locally
 1. Clone or download this repository.
 2. Open `index.html` directly in any modern web browser (Chrome, Edge, Safari, Firefox). No build step or dependencies required.
-
----
-
-## Deploying on GitHub Pages
-
-1. Push `index.html`, `README.md`, and `LICENSE` to a public GitHub repository.
-2. Open your repository **Settings** → **Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
-4. Your site will go live within 1–2 minutes at `https://<your-username>.github.io/<your-repo-name>/`.
 
 ---
 
